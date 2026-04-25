@@ -22,9 +22,15 @@ public:
     std::unique_ptr<ExprNode> parseTerm();
     std::unique_ptr<ExprNode> parseFactor();
 
+    // Error tracking
+    int getErrorCount() const;
+    const std::vector<std::string>& getErrors() const;
+
 private:
     std::vector<Token> tokens;
     int pos;
+    int errorCount;
+    std::vector<std::string> errors;
 
     // Helper methods
     Token current();
@@ -32,6 +38,10 @@ private:
     bool check(TokenType type);
     bool isAtEnd();
     void expect(TokenType type, const std::string& errorMsg);
+
+    // Error recovery
+    void reportError(const std::string& msg);
+    void synchronize();  // skip tokens until next statement boundary
 };
 
 #endif

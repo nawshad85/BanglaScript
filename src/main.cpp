@@ -108,7 +108,19 @@ int main(int argc, char* argv[]) {
     if (program) {
         printAST(out, program.get());
     }
-    out << "=================================" << "\n";
+    out << "=================================" << "\n\n";
+
+    // --- ERRORS ---
+    out << "========== ERROR SUMMARY ==========" << "\n";
+    if (parser.getErrorCount() == 0) {
+        out << "No errors found. Compilation successful!" << "\n";
+    } else {
+        out << "Found " << parser.getErrorCount() << " error(s):" << "\n\n";
+        for (const std::string& err : parser.getErrors()) {
+            out << "  >> " << err << "\n";
+        }
+    }
+    out << "===================================" << "\n";
 
     out.close();
 

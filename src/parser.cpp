@@ -1,8 +1,10 @@
 #include "parser.h"
 #include <iostream>
+#include <sstream>
 
 // --- Constructor ---
-Parser::Parser(const std::vector<Token>& tokens) : tokens(tokens), pos(0) {}
+Parser::Parser(const std::vector<Token>& tokens)
+    : tokens(tokens), pos(0), errorCount(0) {}
 
 // --- Helper Methods ---
 
@@ -27,14 +29,52 @@ bool Parser::isAtEnd() {
     return current().type == TokenType::END_OF_FILE;
 }
 
-// Expect a specific token type, print error if not found
+// Expect a specific token type, report error if not found
 void Parser::expect(TokenType type, const std::string& errorMsg) {
     if (check(type)) {
         advance();
     } else {
-        std::cerr << "Syntax Error (Line " << current().line
-                  << "): " << errorMsg << std::endl;
+        reportError("Line " + std::to_string(current().line) + ": " + errorMsg);
     }
+}
+
+// --- Error Handling ---
+
+// Report an error and store it
+void Parser::reportError(const std::string& msg) {
+    errorCount++;
+    errors.push_back("Syntax Error (" + msg + ")");
+    std::cerr << "Syntax Error (" << msg << ")" << std::endl;
+}
+
+// Error recovery: skip tokens until we find a semicolon or a keyword
+// This allows the parser to continue and report multiple errors
+void Parser::synchronize() {
+    while (!isAtEnd()) {
+        // If we just passed a semicolon, we're at a new statement
+        if (tokens[pos > 0 ? pos - 1 : 0].type == TokenType::SEMICOLON) {
+            return;
+        }
+
+        // If current token starts a new statement, stop here
+        switch (current().type) {
+            case TokenType::KEYWORD_DHORI:
+            case TokenType::KEYWORD_DEKHAO:
+            case TokenType::KEYWORD_JODI:
+            case TokenType::KEYWORD_NAHOLE:
+                return;
+            default:
+                advance(); // skip this token
+        }
+    }
+}
+
+int Parser::getErrorCount() const {
+    return errorCount;
+}
+
+const std::vector<std::string>& Parser::getErrors() const {
+    return errors;
 }
 
 // --- Program Parsing ---
@@ -65,10 +105,10 @@ std::unique_ptr<StmtNode> Parser::parseStatement() {
         return parsePrintStmt();
     }
 
-    // Unknown statement
-    std::cerr << "Syntax Error (Line " << current().line
-              << "): Unexpected token '" << current().value << "'" << std::endl;
-    advance(); // skip unknown token
+    // Unknown statement — report error and recover
+    reportError("Line " + std::to_string(current().line) +
+                ": Unexpected token '" + current().value + "'");
+    synchronize();
     return nullptr;
 }
 
@@ -79,19 +119,21 @@ std::unique_ptr<DeclarationNode> Parser::parseDeclaration() {
 
     // Expect a type (সংখ্যা or দশমিক)
     if (!check(TokenType::TYPE_SONGKHA) && !check(TokenType::TYPE_DOSHOMIK)) {
-        std::cerr << "Syntax Error (Line " << current().line
-                  << "): Expected type after 'ধরি'" << std::endl;
+        reportError("Line " + std::to_string(current().line) +
+                    ": Expected type after 'ধরি'");
+        synchronize();
         return nullptr;
     }
-    Token typeToken = advance(); // consume type
+    Token typeToken = advance();
 
     // Expect an identifier (variable name)
     if (!check(TokenType::IDENTIFIER)) {
-        std::cerr << "Syntax Error (Line " << current().line
-                  << "): Expected variable name after type" << std::endl;
+        reportError("Line " + std::to_string(current().line) +
+                    ": Expected variable name after type");
+        synchronize();
         return nullptr;
     }
-    Token nameToken = advance(); // consume variable name
+    Token nameToken = advance();
 
     // Expect =
     expect(TokenType::ASSIGN, "Expected '=' in declaration");
@@ -112,16 +154,12 @@ std::unique_ptr<PrintNode> Parser::parsePrintStmt() {
     int line = current().line;
     advance(); // consume দেখাও
 
-    // Expect (
     expect(TokenType::LPAREN, "Expected '(' after 'দেখাও'");
 
-    // Parse the expression to print
     auto expr = parseExpression();
 
-    // Expect )
     expect(TokenType::RPAREN, "Expected ')' after expression");
 
-    // Expect ;
     expect(TokenType::SEMICOLON, "Expected ';' after print statement");
 
     return std::make_unique<PrintNode>(std::move(expr), line);
@@ -129,7 +167,6 @@ std::unique_ptr<PrintNode> Parser::parsePrintStmt() {
 
 // --- Expression Parsing ---
 
-// parseExpression: handles + and -
 std::unique_ptr<ExprNode> Parser::parseExpression() {
     auto left = parseTerm();
 
@@ -144,7 +181,6 @@ std::unique_ptr<ExprNode> Parser::parseExpression() {
     return left;
 }
 
-// parseTerm: handles * and /
 std::unique_ptr<ExprNode> Parser::parseTerm() {
     auto left = parseFactor();
 
@@ -159,7 +195,6 @@ std::unique_ptr<ExprNode> Parser::parseTerm() {
     return left;
 }
 
-// parseFactor: handles numbers, identifiers, parenthesized expressions
 std::unique_ptr<ExprNode> Parser::parseFactor() {
     Token tok = current();
 
@@ -185,15 +220,15 @@ std::unique_ptr<ExprNode> Parser::parseFactor() {
         if (check(TokenType::RPAREN)) {
             advance();
         } else {
-            std::cerr << "Syntax Error (Line " << current().line
-                      << "): Expected ')'" << std::endl;
+            reportError("Line " + std::to_string(current().line) +
+                        ": Expected ')'");
         }
 
         return expr;
     }
 
-    std::cerr << "Syntax Error (Line " << tok.line
-              << "): Unexpected token '" << tok.value << "'" << std::endl;
+    reportError("Line " + std::to_string(tok.line) +
+                ": Unexpected token '" + tok.value + "'");
     advance();
     return nullptr;
 }
