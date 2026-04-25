@@ -1,12 +1,70 @@
 #include <iostream>
 #include <fstream>
 #include <sstream>
-// #include <windows.h>
 #include "lexer.h"
+#include "parser.h"
+
+// --- AST Printer (to visualize the parse tree) ---
+
+void printExpr(std::ofstream& out, ExprNode* node, const std::string& indent);
+
+void printExpr(std::ofstream& out, ExprNode* node, const std::string& indent) {
+    if (!node) {
+        out << indent << "[null]" << "\n";
+        return;
+    }
+
+    // Number literal
+    if (auto* num = dynamic_cast<NumberLiteralNode*>(node)) {
+        out << indent << "[Number] " << num->value;
+        if (num->isFloat) out << " (float)";
+        out << "\n";
+        return;
+    }
+
+    // Identifier
+    if (auto* id = dynamic_cast<IdentifierNode*>(node)) {
+        out << indent << "[Identifier] " << id->name << "\n";
+        return;
+    }
+
+    // Binary expression
+    if (auto* bin = dynamic_cast<BinaryExprNode*>(node)) {
+        out << indent << "[BinaryExpr] " << bin->op << "\n";
+        printExpr(out, bin->left.get(), indent + "  |-- ");
+        printExpr(out, bin->right.get(), indent + "  |-- ");
+        return;
+    }
+
+    out << indent << "[Unknown Node]" << "\n";
+}
+
+void printAST(std::ofstream& out, ProgramNode* program) {
+    for (auto& stmt : program->statements) {
+        // Declaration
+        if (auto* decl = dynamic_cast<DeclarationNode*>(stmt.get())) {
+            out << "[Declaration] type: " << decl->typeName
+                << ", var: " << decl->varName << "\n";
+            printExpr(out, decl->initializer.get(), "  +-- ");
+            out << "\n";
+            continue;
+        }
+
+        // Print statement
+        if (auto* print = dynamic_cast<PrintNode*>(stmt.get())) {
+            out << "[Print]" << "\n";
+            printExpr(out, print->expression.get(), "  +-- ");
+            out << "\n";
+            continue;
+        }
+
+        out << "[Unknown Statement]" << "\n\n";
+    }
+}
+
+// --- Main ---
 
 int main(int argc, char* argv[]) {
-    // SetConsoleOutputCP(CP_UTF8);
-
     if (argc < 2) {
         std::cout << "Usage: banglascript <filename.bscript>" << std::endl;
         return 1;
@@ -24,27 +82,46 @@ int main(int argc, char* argv[]) {
     std::string source = buffer.str();
     file.close();
 
+    // Open output file (UTF-8 with BOM)
+    std::ofstream out("output.txt", std::ios::binary);
+    out << "\xEF\xBB\xBF";
+
     // --- LEXER ---
     Lexer lexer(source);
     std::vector<Token> tokens = lexer.tokenize();
 
-    // Write output to a UTF-8 file directly (avoids PowerShell encoding issues)
-    std::ofstream out("output.txt", std::ios::binary);
-
-    // Write UTF-8 BOM so editors detect encoding correctly
-    out << "\xEF\xBB\xBF";
-
     out << "========== LEXER OUTPUT ==========" << "\n";
-
     for (const Token& tok : tokens) {
         out << "Line " << tok.line
             << "  |  " << tokenTypeToString(tok.type)
             << "  |  " << tok.value
             << "\n";
     }
-
-    out << "==================================" << "\n";
     out << "Total tokens: " << tokens.size() << "\n";
+    out << "\n";
+
+    // --- PARSER ---
+    Parser parser(tokens);
+    auto program = parser.parseProgram();
+
+    out << "========== AST OUTPUT ==========" << "\n\n";
+    if (program) {
+        printAST(out, program.get());
+    }
+    out << "=================================" << "\n\n";
+
+    // --- ERRORS ---
+    out << "========== ERROR SUMMARY ==========" << "\n";
+    if (parser.getErrorCount() == 0) {
+        out << "No errors found. Compilation successful!" << "\n";
+    } else {
+        out << "Found " << parser.getErrorCount() << " error(s):" << "\n\n";
+        for (const std::string& err : parser.getErrors()) {
+            out << "  >> " << err << "\n";
+        }
+    }
+    out << "===================================" << "\n";
+
     out.close();
 
     std::cout << "Output written to output.txt" << std::endl;
