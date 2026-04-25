@@ -11,7 +11,13 @@ class Parser {
 public:
     Parser(const std::vector<Token>& tokens);
 
-    // Expression parsing 
+    // Program & statement parsing
+    std::unique_ptr<ProgramNode> parseProgram();
+    std::unique_ptr<StmtNode> parseStatement();
+    std::unique_ptr<DeclarationNode> parseDeclaration();
+    std::unique_ptr<PrintNode> parsePrintStmt();
+
+    // Expression parsing
     std::unique_ptr<ExprNode> parseExpression();
     std::unique_ptr<ExprNode> parseTerm();
     std::unique_ptr<ExprNode> parseFactor();
@@ -21,10 +27,11 @@ private:
     int pos;
 
     // Helper methods
-    Token current();           // get current token
-    Token advance();           // consume current and move to next
-    bool check(TokenType type); // check if current token matches
+    Token current();
+    Token advance();
+    bool check(TokenType type);
     bool isAtEnd();
+    void expect(TokenType type, const std::string& errorMsg);
 };
 
 #endif
