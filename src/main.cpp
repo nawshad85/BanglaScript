@@ -108,7 +108,24 @@ int main(int argc, char* argv[]) {
     if (program) {
         printAST(out, program.get());
     }
-    out << "=================================" << "\n\n";
+    out << "==================================" << "\n\n";
+
+    // --- SYMBOL TABLE ---
+    out << "========== SYMBOL TABLE ==========" << "\n";
+    const auto& symbols = parser.getSymbolTable().getAllSymbols();
+    if (symbols.empty()) {
+        out << "  (empty)" << "\n";
+    } else {
+        out << "  Name          | Type          | Line" << "\n";
+        out << "  ------------- | ------------- | ----" << "\n";
+        for (const auto& pair : symbols) {
+            const auto& sym = pair.second;
+            out << "  " << sym.name
+                << "  |  " << sym.type
+                << "  |  " << sym.lineDeclared << "\n";
+        }
+    }
+    out << "==================================" << "\n\n";
 
     // --- ERRORS ---
     out << "========== ERROR SUMMARY ==========" << "\n";
@@ -127,4 +144,4 @@ int main(int argc, char* argv[]) {
     std::cout << "Output written to output.txt" << std::endl;
 
     return 0;
-}
+} 

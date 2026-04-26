@@ -77,6 +77,10 @@ const std::vector<std::string>& Parser::getErrors() const {
     return errors;
 }
 
+const SymbolTable& Parser::getSymbolTable() const {
+    return symbolTable;
+}
+
 // --- Program Parsing ---
 
 // parseProgram: parses all statements until end of file
@@ -134,6 +138,12 @@ std::unique_ptr<DeclarationNode> Parser::parseDeclaration() {
         return nullptr;
     }
     Token nameToken = advance();
+
+    // Register in symbol table (check for duplicates)
+    if (!symbolTable.declare(nameToken.value, typeToken.value, line)) {
+        reportError("Line " + std::to_string(line) +
+                    ": Variable '" + nameToken.value + "' is already declared");
+    }
 
     // Expect =
     expect(TokenType::ASSIGN, "Expected '=' in declaration");
@@ -210,6 +220,11 @@ std::unique_ptr<ExprNode> Parser::parseFactor() {
 
     if (check(TokenType::IDENTIFIER)) {
         advance();
+        // Check if variable is declared
+        if (!symbolTable.isDeclared(tok.value)) {
+            reportError("Line " + std::to_string(tok.line) +
+                        ": Undeclared variable '" + tok.value + "'");
+        }
         return std::make_unique<IdentifierNode>(tok.value, tok.line);
     }
 
@@ -231,4 +246,4 @@ std::unique_ptr<ExprNode> Parser::parseFactor() {
                 ": Unexpected token '" + tok.value + "'");
     advance();
     return nullptr;
-}
+} 
