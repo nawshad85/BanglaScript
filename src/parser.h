@@ -6,6 +6,7 @@
 #include <string>
 #include "token.h"
 #include "ast.h"
+#include "symbol_table.h"
 
 class Parser {
 public:
@@ -26,11 +27,15 @@ public:
     int getErrorCount() const;
     const std::vector<std::string>& getErrors() const;
 
+    // Symbol table access
+    const SymbolTable& getSymbolTable() const;
+
 private:
     std::vector<Token> tokens;
     int pos;
     int errorCount;
     std::vector<std::string> errors;
+    SymbolTable symbolTable;
 
     // Helper methods
     Token current();
@@ -44,4 +49,4 @@ private:
     void synchronize();  // skip tokens until next statement boundary
 };
 
-#endif
+#endif 
