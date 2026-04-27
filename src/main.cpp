@@ -3,6 +3,7 @@
 #include <sstream>
 #include "lexer.h"
 #include "parser.h"
+#include "semantic.h"
 
 // --- AST Printer (to visualize the parse tree) ---
 
@@ -127,13 +128,29 @@ int main(int argc, char* argv[]) {
     }
     out << "==================================" << "\n\n";
 
-    // --- ERRORS ---
+    // --- SEMANTIC ANALYSIS (Type Checking) ---
+    SymbolTable symTable = parser.getSymbolTable();
+    SemanticAnalyzer semantic(symTable);
+    if (program) {
+        semantic.analyze(program.get());
+    }
+
+    // --- ERROR SUMMARY (Parser + Semantic errors combined) ---
+    int totalErrors = parser.getErrorCount() + semantic.getErrorCount();
+
     out << "========== ERROR SUMMARY ==========" << "\n";
-    if (parser.getErrorCount() == 0) {
+    if (totalErrors == 0) {
         out << "No errors found. Compilation successful!" << "\n";
     } else {
-        out << "Found " << parser.getErrorCount() << " error(s):" << "\n\n";
+        out << "Found " << totalErrors << " error(s):" << "\n\n";
+
+        // Parser errors (syntax)
         for (const std::string& err : parser.getErrors()) {
+            out << "  >> " << err << "\n";
+        }
+
+        // Semantic errors (type)
+        for (const std::string& err : semantic.getErrors()) {
             out << "  >> " << err << "\n";
         }
     }
@@ -144,4 +161,4 @@ int main(int argc, char* argv[]) {
     std::cout << "Output written to output.txt" << std::endl;
 
     return 0;
-} 
+}
