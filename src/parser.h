@@ -8,33 +8,35 @@
 #include "ast.h"
 #include "symbol_table.h"
 
+using namespace std;
+
 class Parser {
 public:
-    Parser(const std::vector<Token>& tokens);
+    Parser(const vector<Token>& tokens);
 
     // Program & statement parsing
-    std::unique_ptr<ProgramNode> parseProgram();
-    std::unique_ptr<StmtNode> parseStatement();
-    std::unique_ptr<DeclarationNode> parseDeclaration();
-    std::unique_ptr<PrintNode> parsePrintStmt();
+    unique_ptr<ProgramNode> parseProgram();
+    unique_ptr<StmtNode> parseStatement();
+    unique_ptr<DeclarationNode> parseDeclaration();
+    unique_ptr<PrintNode> parsePrintStmt();
 
     // Expression parsing
-    std::unique_ptr<ExprNode> parseExpression();
-    std::unique_ptr<ExprNode> parseTerm();
-    std::unique_ptr<ExprNode> parseFactor();
+    unique_ptr<ExprNode> parseExpression();
+    unique_ptr<ExprNode> parseTerm();
+    unique_ptr<ExprNode> parseFactor();
 
     // Error tracking
     int getErrorCount() const;
-    const std::vector<std::string>& getErrors() const;
+    const vector<string>& getErrors() const;
 
     // Symbol table access
     const SymbolTable& getSymbolTable() const;
 
 private:
-    std::vector<Token> tokens;
+    vector<Token> tokens;
     int pos;
     int errorCount;
-    std::vector<std::string> errors;
+    vector<string> errors;
     SymbolTable symbolTable;
 
     // Helper methods
@@ -42,10 +44,10 @@ private:
     Token advance();
     bool check(TokenType type);
     bool isAtEnd();
-    void expect(TokenType type, const std::string& errorMsg);
+    void expect(TokenType type, const string& errorMsg);
 
     // Error recovery
-    void reportError(const std::string& msg);
+    void reportError(const string& msg);
     void synchronize();  // skip tokens until next statement boundary
 };
 

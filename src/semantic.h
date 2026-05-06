@@ -6,6 +6,8 @@
 #include "ast.h"
 #include "symbol_table.h"
 
+using namespace std;
+
 class SemanticAnalyzer {
 public:
     SemanticAnalyzer(SymbolTable& symbolTable);
@@ -15,12 +17,12 @@ public:
 
     // Error tracking
     int getErrorCount() const;
-    const std::vector<std::string>& getErrors() const;
+    const vector<string>& getErrors() const;
 
 private:
     SymbolTable& symbolTable;
     int errorCount;
-    std::vector<std::string> errors;
+    vector<string> errors;
 
     // Analyze individual statements
     void analyzeStatement(StmtNode* stmt);
@@ -29,9 +31,9 @@ private:
 
     // Determine the type of an expression
     // Returns "সংখ্যা", "দশমিক", or "unknown"
-    std::string inferType(ExprNode* expr);
+    string inferType(ExprNode* expr);
 
-    void reportError(const std::string& msg);
+    void reportError(const string& msg);
 };
 
 #endif

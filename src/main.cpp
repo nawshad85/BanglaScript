@@ -4,12 +4,13 @@
 #include "lexer.h"
 #include "parser.h"
 #include "semantic.h"
+using namespace std;
 
 // --- AST Printer (to visualize the parse tree) ---
 
-void printExpr(std::ofstream& out, ExprNode* node, const std::string& indent);
+void printExpr(ofstream& out, ExprNode* node, const string& indent);
 
-void printExpr(std::ofstream& out, ExprNode* node, const std::string& indent) {
+void printExpr(ofstream& out, ExprNode* node, const string& indent) {
     if (!node) {
         out << indent << "[null]" << "\n";
         return;
@@ -40,7 +41,7 @@ void printExpr(std::ofstream& out, ExprNode* node, const std::string& indent) {
     out << indent << "[Unknown Node]" << "\n";
 }
 
-void printAST(std::ofstream& out, ProgramNode* program) {
+void printAST(ofstream& out, ProgramNode* program) {
     for (auto& stmt : program->statements) {
         // Declaration
         if (auto* decl = dynamic_cast<DeclarationNode*>(stmt.get())) {
@@ -67,29 +68,29 @@ void printAST(std::ofstream& out, ProgramNode* program) {
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        std::cout << "Usage: banglascript <filename.bscript>" << std::endl;
+        cout << "Usage: banglascript <filename.bscript>" << endl;
         return 1;
     }
 
     // Read the source file
-    std::ifstream file(argv[1]);
+    ifstream file(argv[1]);
     if (!file.is_open()) {
-        std::cout << "Error: Cannot open file '" << argv[1] << "'" << std::endl;
+        cout << "Error: Cannot open file '" << argv[1] << "'" << endl;
         return 1;
     }
 
-    std::stringstream buffer;
+    stringstream buffer;
     buffer << file.rdbuf();
-    std::string source = buffer.str();
+    string source = buffer.str();
     file.close();
 
     // Open output file (UTF-8 with BOM)
-    std::ofstream out("output.txt", std::ios::binary);
+    ofstream out("output.txt", ios::binary);
     out << "\xEF\xBB\xBF";
 
     // --- LEXER ---
     Lexer lexer(source);
-    std::vector<Token> tokens = lexer.tokenize();
+    vector<Token> tokens = lexer.tokenize();
 
     out << "========== LEXER OUTPUT ==========" << "\n";
     for (const Token& tok : tokens) {
@@ -145,12 +146,12 @@ int main(int argc, char* argv[]) {
         out << "Found " << totalErrors << " error(s):" << "\n\n";
 
         // Parser errors (syntax)
-        for (const std::string& err : parser.getErrors()) {
+        for (const string& err : parser.getErrors()) {
             out << "  >> " << err << "\n";
         }
 
         // Semantic errors (type)
-        for (const std::string& err : semantic.getErrors()) {
+        for (const string& err : semantic.getErrors()) {
             out << "  >> " << err << "\n";
         }
     }
@@ -158,7 +159,7 @@ int main(int argc, char* argv[]) {
 
     out.close();
 
-    std::cout << "Output written to output.txt" << std::endl;
+    cout << "Output written to output.txt" << endl;
 
     return 0;
 }

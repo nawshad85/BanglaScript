@@ -1,7 +1,8 @@
 #include "symbol_table.h"
 
+using namespace std;
 
-bool SymbolTable::declare(const std::string& name, const std::string& type, int line) {
+bool SymbolTable::declare(const string& name, const string& type, int line) {
     if (symbols.find(name) != symbols.end()) {
         return false;
     }
@@ -10,7 +11,7 @@ bool SymbolTable::declare(const std::string& name, const std::string& type, int 
     return true;
 }
 
-SymbolInfo* SymbolTable::lookup(const std::string& name) {
+SymbolInfo* SymbolTable::lookup(const string& name) {
     auto it = symbols.find(name);
     if (it != symbols.end()) {
         return &(it->second);
@@ -18,10 +19,10 @@ SymbolInfo* SymbolTable::lookup(const std::string& name) {
     return nullptr;
 }
 
-bool SymbolTable::isDeclared(const std::string& name) const {
+bool SymbolTable::isDeclared(const string& name) const {
     return symbols.find(name) != symbols.end();
 }
 
-const std::unordered_map<std::string, SymbolInfo>& SymbolTable::getAllSymbols() const {
+const unordered_map<string, SymbolInfo>& SymbolTable::getAllSymbols() const {
     return symbols;
 } 

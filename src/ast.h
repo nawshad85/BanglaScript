@@ -5,6 +5,8 @@
 #include <vector>
 #include <memory>
 
+using namespace std;
+
 // Forward declarations
 struct ASTNode;
 struct ExprNode;
@@ -25,30 +27,30 @@ struct ExprNode : ASTNode {
 
 // Number literal: ১০, ৩.১৪
 struct NumberLiteralNode : ExprNode {
-    std::string value;   // converted value as string, e.g. "10", "3.14"
+    string value;   // converted value as string, e.g. "10", "3.14"
     bool isFloat;        // true if দশমিক, false if সংখ্যা
 
-    NumberLiteralNode(const std::string& value, bool isFloat, int line)
+    NumberLiteralNode(const string& value, bool isFloat, int line)
         : ExprNode(line), value(value), isFloat(isFloat) {}
 };
 
 // Identifier (variable reference): ক, খ, ফল
 struct IdentifierNode : ExprNode {
-    std::string name;    // the Bangla variable name
+    string name;    // the Bangla variable name
 
-    IdentifierNode(const std::string& name, int line)
+    IdentifierNode(const string& name, int line)
         : ExprNode(line), name(name) {}
 };
 
 // Binary expression: ক + খ, ফল * ২
 struct BinaryExprNode : ExprNode {
-    std::unique_ptr<ExprNode> left;
-    std::string op;      // "+", "-", "*", "/"
-    std::unique_ptr<ExprNode> right;
+    unique_ptr<ExprNode> left;
+    string op;      // "+", "-", "*", "/"
+    unique_ptr<ExprNode> right;
 
-    BinaryExprNode(std::unique_ptr<ExprNode> left, const std::string& op,
-                   std::unique_ptr<ExprNode> right, int line)
-        : ExprNode(line), left(std::move(left)), op(op), right(std::move(right)) {}
+    BinaryExprNode(unique_ptr<ExprNode> left, const string& op,
+                   unique_ptr<ExprNode> right, int line)
+        : ExprNode(line), left(move(left)), op(op), right(move(right)) {}
 };
 
 // ---- Statement Nodes ----
@@ -59,30 +61,31 @@ struct StmtNode : ASTNode {
 
 // Variable declaration: ধরি সংখ্যা ক = ১০;
 struct DeclarationNode : StmtNode {
-    std::string typeName;                  // "সংখ্যা" or "দশমিক"
-    std::string varName;                   // the Bangla variable name
-    std::unique_ptr<ExprNode> initializer; // the right-hand side expression
+    string typeName;                  // "সংখ্যা" or "দশমিক"
+    string varName;                   // the Bangla variable name
+    unique_ptr<ExprNode> initializer; // the right-hand side expression
 
-    DeclarationNode(const std::string& typeName, const std::string& varName,
-                    std::unique_ptr<ExprNode> initializer, int line)
+    DeclarationNode(const string& typeName, const string& varName,
+                    unique_ptr<ExprNode> initializer, int line)
         : StmtNode(line), typeName(typeName), varName(varName),
-          initializer(std::move(initializer)) {}
+          initializer(move(initializer)) {}
 };
 
 // Print statement: দেখাও(ফল);
 struct PrintNode : StmtNode {
-    std::unique_ptr<ExprNode> expression;  // what to print
+    unique_ptr<ExprNode> expression;  // what to print
 
-    PrintNode(std::unique_ptr<ExprNode> expression, int line)
-        : StmtNode(line), expression(std::move(expression)) {}
+    PrintNode(unique_ptr<ExprNode> expression, int line)
+        : StmtNode(line), expression(move(expression)) {}
 };
 
 // ---- Program Node (root) ----
 
 struct ProgramNode : ASTNode {
-    std::vector<std::unique_ptr<StmtNode>> statements;
+    vector<unique_ptr<StmtNode>> statements;
 
     ProgramNode(int line) : ASTNode(line) {}
 };
 
 #endif
+

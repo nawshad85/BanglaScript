@@ -1,8 +1,10 @@
 #include "lexer.h"
 #include <iostream>
 
+using namespace std;
+
 // --- Constructor ---
-Lexer::Lexer(const std::string& source) : source(source), pos(0), line(1) {}
+Lexer::Lexer(const string& source) : source(source), pos(0), line(1) {}
 
 // --- UTF-8 Helpers ---
 
@@ -52,7 +54,7 @@ uint32_t Lexer::peekUTF8Char() {
 }
 
 // Extract the raw UTF-8 bytes of one character at current pos (does NOT advance)
-std::string Lexer::extractUTF8Char() {
+string Lexer::extractUTF8Char() {
     if (isAtEnd()) return "";
     int len = utf8CharLen((unsigned char)source[pos]);
     return source.substr(pos, len);
@@ -99,8 +101,8 @@ void Lexer::skipWhitespace() {
 // Supports: ১০, ৩.১৪, also regular digits 10, 3.14
 
 Token Lexer::readNumber() {
-    std::string raw;       // the original Bangla text
-    std::string converted; // the English digit equivalent
+    string raw;       // the original Bangla text
+    string converted; // the English digit equivalent
     bool isFloat = false;
     int startLine = line;
 
@@ -110,7 +112,7 @@ Token Lexer::readNumber() {
 
         if (isBanglaDigit(cp)) {
             raw += extractUTF8Char();
-            converted += std::to_string(banglaDigitToInt(cp));
+            converted += to_string(banglaDigitToInt(cp));
             decodeUTF8Char(); // advance
         } else if (cp >= '0' && cp <= '9') {
             raw += source[pos];
@@ -133,7 +135,7 @@ Token Lexer::readNumber() {
 // --- Read a Bangla word (keyword, type, or identifier) ---
 
 Token Lexer::readBanglaWord() {
-    std::string word;
+    string word;
     int startLine = line;
 
     while (!isAtEnd()) {
@@ -218,14 +220,14 @@ Token Lexer::readOperatorOrPunct() {
             return Token(TokenType::LT, "<", startLine);
 
         default:
-            return Token(TokenType::UNKNOWN, std::string(1, ch), startLine);
+            return Token(TokenType::UNKNOWN, string(1, ch), startLine);
     }
 }
 
 // --- Main tokenize function ---
 
-std::vector<Token> Lexer::tokenize() {
-    std::vector<Token> tokens;
+vector<Token> Lexer::tokenize() {
+    vector<Token> tokens;
 
     while (!isAtEnd()) {
         skipWhitespace();
@@ -247,7 +249,7 @@ std::vector<Token> Lexer::tokenize() {
         }
         // Unknown character
         else {
-            std::string unknown = extractUTF8Char();
+            string unknown = extractUTF8Char();
             tokens.push_back(Token(TokenType::UNKNOWN, unknown, line));
             decodeUTF8Char(); // skip it
         }

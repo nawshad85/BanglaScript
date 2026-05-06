@@ -6,20 +6,22 @@
 #include <vector>
 #include "token.h"
 
+using namespace std;
+
 class Lexer {
 public:
-    Lexer(const std::string& source);
-    std::vector<Token> tokenize();
+    Lexer(const string& source);
+    vector<Token> tokenize();
 
 private:
-    std::string source;
+    string source;
     int pos;
     int line;
 
     // UTF-8 helpers
     uint32_t decodeUTF8Char();          // decode one Unicode codepoint at current pos, advance pos
     uint32_t peekUTF8Char();            // peek without advancing
-    std::string extractUTF8Char();      // extract raw UTF-8 bytes of one char at current pos
+    string extractUTF8Char();      // extract raw UTF-8 bytes of one char at current pos
     int utf8CharLen(unsigned char byte); // how many bytes this UTF-8 char uses
 
     // Character classification

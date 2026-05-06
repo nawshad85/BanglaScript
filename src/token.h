@@ -3,6 +3,8 @@
 
 #include <string>
 
+using namespace std;
+
 enum class TokenType {
     // Keywords
     KEYWORD_DHORI,
@@ -52,14 +54,14 @@ enum class TokenType {
 
 struct Token {
     TokenType type;
-    std::string value;
+    string value;
     int line;
 
-    Token(TokenType type, const std::string& value, int line)
+    Token(TokenType type, const string& value, int line)
         : type(type), value(value), line(line) {}
 };
 
-inline std::string tokenTypeToString(TokenType type) {
+inline string tokenTypeToString(TokenType type) {
     switch (type) {
         case TokenType::KEYWORD_DHORI:   return "KEYWORD_DHORI";
         case TokenType::KEYWORD_DEKHAO:  return "KEYWORD_DEKHAO";

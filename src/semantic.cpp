@@ -1,6 +1,8 @@
 #include "semantic.h"
 #include <iostream>
 
+using namespace std;
+
 SemanticAnalyzer::SemanticAnalyzer(SymbolTable& symbolTable)
     : symbolTable(symbolTable), errorCount(0) {}
 
@@ -28,15 +30,15 @@ void SemanticAnalyzer::analyzeStatement(StmtNode* stmt) {
 void SemanticAnalyzer::analyzeDeclaration(DeclarationNode* decl) {
     if (!decl || !decl->initializer) return;
 
-    std::string declaredType = decl->typeName;
-    std::string exprType = inferType(decl->initializer.get());
+    string declaredType = decl->typeName;
+    string exprType = inferType(decl->initializer.get());
 
     if (exprType == "unknown") return;
 
     // সংখ্যা (int) variable assigned a দশমিক (float) expression
     if (declaredType == "\xe0\xa6\xb8\xe0\xa6\x82\xe0\xa6\x96\xe0\xa7\x8d\xe0\xa6\xaf\xe0\xa6\xbe" &&
         exprType == "\xe0\xa6\xa6\xe0\xa6\xb6\xe0\xa6\xae\xe0\xa6\xbf\xe0\xa6\x95") {
-        reportError("Line " + std::to_string(decl->line) +
+        reportError("Line " + to_string(decl->line) +
                     ": Type mismatch - cannot assign float expression to integer variable '" +
                     decl->varName + "'");
     }
@@ -46,16 +48,16 @@ void SemanticAnalyzer::analyzeDeclaration(DeclarationNode* decl) {
 void SemanticAnalyzer::analyzePrint(PrintNode* print) {
     if (!print || !print->expression) return;
 
-    std::string exprType = inferType(print->expression.get());
+    string exprType = inferType(print->expression.get());
     if (exprType == "unknown") {
-        reportError("Line " + std::to_string(print->line) +
+        reportError("Line " + to_string(print->line) +
                     ": Cannot determine type of expression in print statement");
     }
 }
 
 // Infer the type of an expression
 // Returns the Bangla type string or "unknown"
-std::string SemanticAnalyzer::inferType(ExprNode* expr) {
+string SemanticAnalyzer::inferType(ExprNode* expr) {
     if (!expr) return "unknown";
 
     // Number literal — check isFloat flag
@@ -78,15 +80,15 @@ std::string SemanticAnalyzer::inferType(ExprNode* expr) {
 
     // Binary expression — determine result type
     if (auto* bin = dynamic_cast<BinaryExprNode*>(expr)) {
-        std::string leftType = inferType(bin->left.get());
-        std::string rightType = inferType(bin->right.get());
+        string leftType = inferType(bin->left.get());
+        string rightType = inferType(bin->right.get());
 
         if (leftType == "unknown" || rightType == "unknown") {
             return "unknown";
         }
 
         // If either operand is float, result is float
-        std::string floatType = "\xe0\xa6\xa6\xe0\xa6\xb6\xe0\xa6\xae\xe0\xa6\xbf\xe0\xa6\x95"; // দশমিক
+        string floatType = "\xe0\xa6\xa6\xe0\xa6\xb6\xe0\xa6\xae\xe0\xa6\xbf\xe0\xa6\x95"; // দশমিক
         if (leftType == floatType || rightType == floatType) {
             return floatType;
         }
@@ -98,16 +100,16 @@ std::string SemanticAnalyzer::inferType(ExprNode* expr) {
     return "unknown";
 }
 
-void SemanticAnalyzer::reportError(const std::string& msg) {
+void SemanticAnalyzer::reportError(const string& msg) {
     errorCount++;
     errors.push_back("Type Error (" + msg + ")");
-    std::cerr << "Type Error (" << msg << ")" << std::endl;
+    cerr << "Type Error (" << msg << ")" << endl;
 }
 
 int SemanticAnalyzer::getErrorCount() const {
     return errorCount;
 }
 
-const std::vector<std::string>& SemanticAnalyzer::getErrors() const {
+const vector<string>& SemanticAnalyzer::getErrors() const {
     return errors;
 }

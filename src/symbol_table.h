@@ -5,28 +5,30 @@
 #include <unordered_map>
 #include <vector>
 
+using namespace std;
+
 struct SymbolInfo {
-    std::string name;   
-    std::string type;    
+    string name;   
+    string type;    
     int lineDeclared;    
 
     SymbolInfo() : name(""), type(""), lineDeclared(0) {}
-    SymbolInfo(const std::string& name, const std::string& type, int line)
+    SymbolInfo(const string& name, const string& type, int line)
         : name(name), type(type), lineDeclared(line) {}
 };
 
 class SymbolTable {
 public:
-    bool declare(const std::string& name, const std::string& type, int line);
+    bool declare(const string& name, const string& type, int line);
 
-    SymbolInfo* lookup(const std::string& name);
+    SymbolInfo* lookup(const string& name);
 
-    bool isDeclared(const std::string& name) const;
+    bool isDeclared(const string& name) const;
 
-    const std::unordered_map<std::string, SymbolInfo>& getAllSymbols() const;
+    const unordered_map<string, SymbolInfo>& getAllSymbols() const;
 
 private:
-    std::unordered_map<std::string, SymbolInfo> symbols;
+    unordered_map<string, SymbolInfo> symbols;
 };
 
 #endif
