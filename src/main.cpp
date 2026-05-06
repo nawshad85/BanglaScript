@@ -4,6 +4,7 @@
 #include "lexer.h"
 #include "parser.h"
 #include "semantic.h"
+#include "codegen.h"
 
 // --- AST Printer (to visualize the parse tree) ---
 
@@ -154,11 +155,26 @@ int main(int argc, char* argv[]) {
             out << "  >> " << err << "\n";
         }
     }
-    out << "===================================" << "\n";
+    out << "===================================" << "\n\n";
+
+    // --- CODE GENERATION ---
+    if (totalErrors == 0 && program) {
+        CodeGenerator codegen;
+        codegen.generate(program.get());
+
+        out << "========== GENERATED PYTHON ==========" << "\n";
+        out << codegen.getOutput();
+        out << "======================================" << "\n";
+
+        codegen.writeToFile("output.py");
+        std::cout << "Code generation successful! Python code written to output.py" << std::endl;
+    } else {
+        std::cout << "Code generation skipped due to errors." << std::endl;
+    }
 
     out.close();
 
-    std::cout << "Output written to output.txt" << std::endl;
+    std::cout << "Compiler output written to output.txt" << std::endl;
 
     return 0;
 }
