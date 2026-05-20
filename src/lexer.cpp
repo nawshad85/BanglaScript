@@ -159,6 +159,9 @@ Token Lexer::readBanglaWord() {
     if (word == "\xe0\xa6\xa8\xe0\xa6\xbe\xe0\xa6\xb9\xe0\xa6\xb2\xe0\xa7\x87") { // নাহলে
         return Token(TokenType::KEYWORD_NAHOLE, word, startLine);
     }
+    if (word == "\xe0\xa6\xaf\xe0\xa6\xa4\xe0\xa6\x95\xe0\xa7\x8d\xe0\xa6\xb7\xe0\xa6\xa3") { // যতক্ষণ
+        return Token(TokenType::KEYWORD_JOTOKHON, word, startLine);
+    }
     if (word == "\xe0\xa6\xb8\xe0\xa6\x82\xe0\xa6\x96\xe0\xa7\x8d\xe0\xa6\xaf\xe0\xa6\xbe") { // সংখ্যা
         return Token(TokenType::TYPE_SONGKHA, word, startLine);
     }
