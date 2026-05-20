@@ -18,6 +18,8 @@ public:
     std::unique_ptr<DeclarationNode> parseDeclaration();
     std::unique_ptr<PrintNode> parsePrintStmt();
     std::unique_ptr<IfElseNode> parseIfElse();
+    std::unique_ptr<WhileLoopNode> parseWhileLoop();
+    std::unique_ptr<AssignmentNode> parseAssignment();
 
     // Expression parsing
     std::unique_ptr<ExprNode> parseExpression();
@@ -42,6 +44,7 @@ private:
     // Helper methods
     Token current();
     Token advance();
+    Token peek();
     bool check(TokenType type);
     bool isAtEnd();
     void expect(TokenType type, const std::string& errorMsg);
@@ -51,4 +54,4 @@ private:
     void synchronize();  // skip tokens until next statement boundary
 };
 
-#endif 
+#endif
