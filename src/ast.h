@@ -77,6 +77,19 @@ struct PrintNode : StmtNode {
         : StmtNode(line), expression(std::move(expression)) {}
 };
 
+// If-else statement: যদি (condition) { ... } নাহলে { ... }
+struct IfElseNode : StmtNode {
+    std::unique_ptr<ExprNode> condition;                     
+    std::vector<std::unique_ptr<StmtNode>> ifBody;           
+    std::vector<std::unique_ptr<StmtNode>> elseBody;        
+
+    IfElseNode(std::unique_ptr<ExprNode> condition,
+               std::vector<std::unique_ptr<StmtNode>> ifBody,
+               std::vector<std::unique_ptr<StmtNode>> elseBody, int line)
+        : StmtNode(line), condition(std::move(condition)),
+          ifBody(std::move(ifBody)), elseBody(std::move(elseBody)) {}
+};
+
 // ---- Program Node (root) ----
 
 struct ProgramNode : ASTNode {

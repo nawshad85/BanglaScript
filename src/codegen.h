@@ -16,11 +16,15 @@ public:
     bool writeToFile(const std::string& filename);
 
 private:
-    std::ostringstream output; 
+    std::ostringstream output;
+    int indentLevel;
+
+    std::string getIndent() const;
 
     void generateStatement(StmtNode* stmt);
     void generateDeclaration(DeclarationNode* decl);
     void generatePrint(PrintNode* print);
+    void generateIfElse(IfElseNode* ifElse);
 
     std::string generateExpression(ExprNode* expr);
 };

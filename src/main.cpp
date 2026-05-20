@@ -60,6 +60,39 @@ void printAST(std::ofstream& out, ProgramNode* program) {
             continue;
         }
 
+        // If-else statement
+        if (auto* ifElse = dynamic_cast<IfElseNode*>(stmt.get())) {
+            out << "[IfElse]" << "\n";
+            out << "  Condition:" << "\n";
+            printExpr(out, ifElse->condition.get(), "    +-- ");
+            out << "  If-body:" << "\n";
+            for (auto& s : ifElse->ifBody) {
+                if (auto* d = dynamic_cast<DeclarationNode*>(s.get())) {
+                    out << "    [Declaration] type: " << d->typeName
+                        << ", var: " << d->varName << "\n";
+                    printExpr(out, d->initializer.get(), "      +-- ");
+                } else if (auto* p = dynamic_cast<PrintNode*>(s.get())) {
+                    out << "    [Print]" << "\n";
+                    printExpr(out, p->expression.get(), "      +-- ");
+                }
+            }
+            if (!ifElse->elseBody.empty()) {
+                out << "  Else-body:" << "\n";
+                for (auto& s : ifElse->elseBody) {
+                    if (auto* d = dynamic_cast<DeclarationNode*>(s.get())) {
+                        out << "    [Declaration] type: " << d->typeName
+                            << ", var: " << d->varName << "\n";
+                        printExpr(out, d->initializer.get(), "      +-- ");
+                    } else if (auto* p = dynamic_cast<PrintNode*>(s.get())) {
+                        out << "    [Print]" << "\n";
+                        printExpr(out, p->expression.get(), "      +-- ");
+                    }
+                }
+            }
+            out << "\n";
+            continue;
+        }
+
         out << "[Unknown Statement]" << "\n\n";
     }
 }

@@ -26,6 +26,7 @@ private:
     void analyzeStatement(StmtNode* stmt);
     void analyzeDeclaration(DeclarationNode* decl);
     void analyzePrint(PrintNode* print);
+    void analyzeIfElse(IfElseNode* ifElse);
 
     // Determine the type of an expression
     // Returns "সংখ্যা", "দশমিক", or "unknown"

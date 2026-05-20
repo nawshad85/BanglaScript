@@ -21,6 +21,28 @@ void SemanticAnalyzer::analyzeStatement(StmtNode* stmt) {
         analyzeDeclaration(decl);
     } else if (auto* print = dynamic_cast<PrintNode*>(stmt)) {
         analyzePrint(print);
+    } else if (auto* ifElse = dynamic_cast<IfElseNode*>(stmt)) {
+        analyzeIfElse(ifElse);
+    }
+}
+
+// Check the condition and analyze both branches
+void SemanticAnalyzer::analyzeIfElse(IfElseNode* ifElse) {
+    if (!ifElse) return;
+
+    // Check the condition expression is valid
+    if (ifElse->condition) {
+        inferType(ifElse->condition.get());
+    }
+
+    // Analyze all statements in the if-body
+    for (auto& stmt : ifElse->ifBody) {
+        analyzeStatement(stmt.get());
+    }
+
+    // Analyze all statements in the else-body
+    for (auto& stmt : ifElse->elseBody) {
+        analyzeStatement(stmt.get());
     }
 }
 
