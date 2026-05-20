@@ -23,6 +23,10 @@ void SemanticAnalyzer::analyzeStatement(StmtNode* stmt) {
         analyzePrint(print);
     } else if (auto* ifElse = dynamic_cast<IfElseNode*>(stmt)) {
         analyzeIfElse(ifElse);
+    } else if (auto* whileLoop = dynamic_cast<WhileLoopNode*>(stmt)) {
+        analyzeWhileLoop(whileLoop);
+    } else if (auto* assign = dynamic_cast<AssignmentNode*>(stmt)) {
+        analyzeAssignment(assign);
     }
 }
 
@@ -44,6 +48,25 @@ void SemanticAnalyzer::analyzeIfElse(IfElseNode* ifElse) {
     for (auto& stmt : ifElse->elseBody) {
         analyzeStatement(stmt.get());
     }
+}
+
+// Check the condition and analyze loop body
+void SemanticAnalyzer::analyzeWhileLoop(WhileLoopNode* whileLoop) {
+    if (!whileLoop) return;
+
+    if (whileLoop->condition) {
+        inferType(whileLoop->condition.get());
+    }
+
+    for (auto& stmt : whileLoop->body) {
+        analyzeStatement(stmt.get());
+    }
+}
+
+// Check the assignment expression is valid
+void SemanticAnalyzer::analyzeAssignment(AssignmentNode* assign) {
+    if (!assign || !assign->value) return;
+    inferType(assign->value.get());
 }
 
 // Check that declared type matches the initializer expression type
