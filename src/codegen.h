@@ -25,6 +25,8 @@ private:
     void generateDeclaration(DeclarationNode* decl);
     void generatePrint(PrintNode* print);
     void generateIfElse(IfElseNode* ifElse);
+    void generateWhileLoop(WhileLoopNode* whileLoop);
+    void generateAssignment(AssignmentNode* assign);
 
     std::string generateExpression(ExprNode* expr);
 };

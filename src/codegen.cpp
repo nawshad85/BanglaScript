@@ -28,6 +28,10 @@ void CodeGenerator::generateStatement(StmtNode* stmt) {
         generatePrint(print);
     } else if (auto* ifElse = dynamic_cast<IfElseNode*>(stmt)) {
         generateIfElse(ifElse);
+    } else if (auto* whileLoop = dynamic_cast<WhileLoopNode*>(stmt)) {
+        generateWhileLoop(whileLoop);
+    } else if (auto* assign = dynamic_cast<AssignmentNode*>(stmt)) {
+        generateAssignment(assign);
     }
 }
 
@@ -36,6 +40,13 @@ void CodeGenerator::generateDeclaration(DeclarationNode* decl) {
     if (!decl) return;
 
     output << getIndent() << decl->varName << " = " << generateExpression(decl->initializer.get()) << "\n";
+}
+
+// গ = গ - ১;  →  গ = গ - 1
+void CodeGenerator::generateAssignment(AssignmentNode* assign) {
+    if (!assign) return;
+
+    output << getIndent() << assign->varName << " = " << generateExpression(assign->value.get()) << "\n";
 }
 
 // দেখাও(ফল);  →  print(ফল)
@@ -73,6 +84,22 @@ void CodeGenerator::generateIfElse(IfElseNode* ifElse) {
         }
         indentLevel--;
     }
+}
+
+// যতক্ষণ (ক > ০) { ... }  →  while ক > 0: ...
+void CodeGenerator::generateWhileLoop(WhileLoopNode* whileLoop) {
+    if (!whileLoop) return;
+
+    output << getIndent() << "while " << generateExpression(whileLoop->condition.get()) << ":\n";
+
+    indentLevel++;
+    for (auto& stmt : whileLoop->body) {
+        generateStatement(stmt.get());
+    }
+    if (whileLoop->body.empty()) {
+        output << getIndent() << "pass\n";
+    }
+    indentLevel--;
 }
 
 // Generate a Python expression string from an ExprNode
