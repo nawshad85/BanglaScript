@@ -2,7 +2,12 @@
 #include <fstream>
 #include <iostream>
 
-CodeGenerator::CodeGenerator() {}
+CodeGenerator::CodeGenerator() : indentLevel(0) {}
+
+// Return current indentation string (4 spaces per level)
+std::string CodeGenerator::getIndent() const {
+    return std::string(indentLevel * 4, ' ');
+}
 
 // Walk the AST and generate Python code for each statement
 void CodeGenerator::generate(ProgramNode* program) {
@@ -21,6 +26,8 @@ void CodeGenerator::generateStatement(StmtNode* stmt) {
         generateDeclaration(decl);
     } else if (auto* print = dynamic_cast<PrintNode*>(stmt)) {
         generatePrint(print);
+    } else if (auto* ifElse = dynamic_cast<IfElseNode*>(stmt)) {
+        generateIfElse(ifElse);
     }
 }
 
@@ -28,14 +35,44 @@ void CodeGenerator::generateStatement(StmtNode* stmt) {
 void CodeGenerator::generateDeclaration(DeclarationNode* decl) {
     if (!decl) return;
 
-    output << decl->varName << " = " << generateExpression(decl->initializer.get()) << "\n";
+    output << getIndent() << decl->varName << " = " << generateExpression(decl->initializer.get()) << "\n";
 }
 
 // দেখাও(ফল);  →  print(ফল)
 void CodeGenerator::generatePrint(PrintNode* print) {
     if (!print) return;
 
-    output << "print(" << generateExpression(print->expression.get()) << ")\n";
+    output << getIndent() << "print(" << generateExpression(print->expression.get()) << ")\n";
+}
+
+// যদি (ক > ১০) { ... } নাহলে { ... }  →  if ক > 10: ... else: ...
+void CodeGenerator::generateIfElse(IfElseNode* ifElse) {
+    if (!ifElse) return;
+
+    // Generate: if condition:
+    output << getIndent() << "if " << generateExpression(ifElse->condition.get()) << ":\n";
+
+    // Generate if-body with increased indentation
+    indentLevel++;
+    for (auto& stmt : ifElse->ifBody) {
+        generateStatement(stmt.get());
+    }
+    // If the if-body is empty, add a pass statement
+    if (ifElse->ifBody.empty()) {
+        output << getIndent() << "pass\n";
+    }
+    indentLevel--;
+
+    // Generate else branch if present
+    if (!ifElse->elseBody.empty()) {
+        output << getIndent() << "else:\n";
+
+        indentLevel++;
+        for (auto& stmt : ifElse->elseBody) {
+            generateStatement(stmt.get());
+        }
+        indentLevel--;
+    }
 }
 
 // Generate a Python expression string from an ExprNode

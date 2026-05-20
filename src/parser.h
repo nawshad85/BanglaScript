@@ -17,9 +17,11 @@ public:
     std::unique_ptr<StmtNode> parseStatement();
     std::unique_ptr<DeclarationNode> parseDeclaration();
     std::unique_ptr<PrintNode> parsePrintStmt();
+    std::unique_ptr<IfElseNode> parseIfElse();
 
     // Expression parsing
     std::unique_ptr<ExprNode> parseExpression();
+    std::unique_ptr<ExprNode> parseComparison();
     std::unique_ptr<ExprNode> parseTerm();
     std::unique_ptr<ExprNode> parseFactor();
 

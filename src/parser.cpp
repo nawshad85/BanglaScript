@@ -109,6 +109,11 @@ std::unique_ptr<StmtNode> Parser::parseStatement() {
         return parsePrintStmt();
     }
 
+    // If-else: starts with যদি
+    if (check(TokenType::KEYWORD_JODI)) {
+        return parseIfElse();
+    }
+
     // Unknown statement — report error and recover
     reportError("Line " + std::to_string(current().line) +
                 ": Unexpected token '" + current().value + "'");
@@ -175,9 +180,75 @@ std::unique_ptr<PrintNode> Parser::parsePrintStmt() {
     return std::make_unique<PrintNode>(std::move(expr), line);
 }
 
+// parseIfElse: যদি (condition) { ... } নাহলে { ... }
+std::unique_ptr<IfElseNode> Parser::parseIfElse() {
+    int line = current().line;
+    advance(); 
+
+    expect(TokenType::LPAREN, "Expected '(' after 'যদি'");
+
+    auto condition = parseExpression();
+
+    expect(TokenType::RPAREN, "Expected ')' after condition");
+
+    expect(TokenType::LBRACE, "Expected '{' after condition");
+
+    // Parse if-body statements
+    std::vector<std::unique_ptr<StmtNode>> ifBody;
+    while (!check(TokenType::RBRACE) && !isAtEnd()) {
+        auto stmt = parseStatement();
+        if (stmt) {
+            ifBody.push_back(std::move(stmt));
+        }
+    }
+
+    // Expect } to end if-body
+    expect(TokenType::RBRACE, "Expected '}' after if body");
+
+    // Optional: নাহলে { ... }
+    std::vector<std::unique_ptr<StmtNode>> elseBody;
+    if (check(TokenType::KEYWORD_NAHOLE)) {
+        advance(); // consume নাহলে
+
+        expect(TokenType::LBRACE, "Expected '{' after 'নাহলে'");
+
+        while (!check(TokenType::RBRACE) && !isAtEnd()) {
+            auto stmt = parseStatement();
+            if (stmt) {
+                elseBody.push_back(std::move(stmt));
+            }
+        }
+
+        expect(TokenType::RBRACE, "Expected '}' after else body");
+    }
+
+    return std::make_unique<IfElseNode>(
+        std::move(condition), std::move(ifBody), std::move(elseBody), line
+    );
+}
+
 // --- Expression Parsing ---
 
+// parseExpression: handles comparison operators (>, <, ==, !=, >=, <=)
+// This is the top-level expression parser
 std::unique_ptr<ExprNode> Parser::parseExpression() {
+    auto left = parseComparison();
+
+    while (check(TokenType::GT) || check(TokenType::LT) ||
+           check(TokenType::EQ) || check(TokenType::NEQ) ||
+           check(TokenType::GTE) || check(TokenType::LTE)) {
+        Token op = advance();
+        auto right = parseComparison();
+        left = std::make_unique<BinaryExprNode>(
+            std::move(left), op.value, std::move(right), op.line
+        );
+    }
+
+    return left;
+}
+
+// parseComparison: handles + and - (addition/subtraction)
+std::unique_ptr<ExprNode> Parser::parseComparison() {
     auto left = parseTerm();
 
     while (check(TokenType::PLUS) || check(TokenType::MINUS)) {
