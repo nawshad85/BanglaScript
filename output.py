@@ -1,6 +1,4 @@
-ক = 15
-খ = 10
-if ক > খ:
-    print(ক)
-else:
-    print(খ)
+গ = 5
+while গ > 0:
+    print(গ)
+    গ = গ - 1

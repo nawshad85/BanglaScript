@@ -93,6 +93,34 @@ void printAST(std::ofstream& out, ProgramNode* program) {
             continue;
         }
 
+        // While loop statement
+        if (auto* whileLoop = dynamic_cast<WhileLoopNode*>(stmt.get())) {
+            out << "[WhileLoop]" << "\n";
+            out << "  Condition:" << "\n";
+            printExpr(out, whileLoop->condition.get(), "    +-- ");
+            out << "  Body:" << "\n";
+            for (auto& s : whileLoop->body) {
+                if (auto* d = dynamic_cast<DeclarationNode*>(s.get())) {
+                    out << "    [Declaration] type: " << d->typeName
+                        << ", var: " << d->varName << "\n";
+                    printExpr(out, d->initializer.get(), "      +-- ");
+                } else if (auto* p = dynamic_cast<PrintNode*>(s.get())) {
+                    out << "    [Print]" << "\n";
+                    printExpr(out, p->expression.get(), "      +-- ");
+                }
+            }
+            out << "\n";
+            continue;
+        }
+
+        // Assignment statement
+        if (auto* assign = dynamic_cast<AssignmentNode*>(stmt.get())) {
+            out << "[Assignment] var: " << assign->varName << "\n";
+            printExpr(out, assign->value.get(), "  +-- ");
+            out << "\n";
+            continue;
+        }
+
         out << "[Unknown Statement]" << "\n\n";
     }
 }
