@@ -9,6 +9,7 @@ enum class TokenType {
     KEYWORD_DEKHAO,
     KEYWORD_JODI,
     KEYWORD_NAHOLE,
+    KEYWORD_JOTOKHON,
 
     // Data types
     TYPE_SONGKHA,
@@ -65,6 +66,7 @@ inline std::string tokenTypeToString(TokenType type) {
         case TokenType::KEYWORD_DEKHAO:  return "KEYWORD_DEKHAO";
         case TokenType::KEYWORD_JODI:    return "KEYWORD_JODI";
         case TokenType::KEYWORD_NAHOLE:  return "KEYWORD_NAHOLE";
+        case TokenType::KEYWORD_JOTOKHON: return "KEYWORD_JOTOKHON";
         case TokenType::TYPE_SONGKHA:    return "TYPE_SONGKHA";
         case TokenType::TYPE_DOSHOMIK:   return "TYPE_DOSHOMIK";
         case TokenType::NUMBER_INT:      return "NUMBER_INT";

@@ -77,6 +77,15 @@ struct PrintNode : StmtNode {
         : StmtNode(line), expression(std::move(expression)) {}
 };
 
+// Assignment statement: ক = ক - ১;
+struct AssignmentNode : StmtNode {
+    std::string varName;
+    std::unique_ptr<ExprNode> value;
+
+    AssignmentNode(const std::string& varName, std::unique_ptr<ExprNode> value, int line)
+        : StmtNode(line), varName(varName), value(std::move(value)) {}
+};
+
 // If-else statement: যদি (condition) { ... } নাহলে { ... }
 struct IfElseNode : StmtNode {
     std::unique_ptr<ExprNode> condition;                     
@@ -88,6 +97,17 @@ struct IfElseNode : StmtNode {
                std::vector<std::unique_ptr<StmtNode>> elseBody, int line)
         : StmtNode(line), condition(std::move(condition)),
           ifBody(std::move(ifBody)), elseBody(std::move(elseBody)) {}
+};
+
+// While loop statement: যতক্ষণ (condition) { ... }
+struct WhileLoopNode : StmtNode {
+    std::unique_ptr<ExprNode> condition;
+    std::vector<std::unique_ptr<StmtNode>> body;
+
+    WhileLoopNode(std::unique_ptr<ExprNode> condition,
+                  std::vector<std::unique_ptr<StmtNode>> body, int line)
+        : StmtNode(line), condition(std::move(condition)),
+          body(std::move(body)) {}
 };
 
 // ---- Program Node (root) ----
