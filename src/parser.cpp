@@ -29,6 +29,13 @@ bool Parser::isAtEnd() {
     return current().type == TokenType::END_OF_FILE;
 }
 
+Token Parser::peek() {
+    if (pos + 1 < (int)tokens.size()) {
+        return tokens[pos + 1];
+    }
+    return Token(TokenType::END_OF_FILE, "", 0);
+}
+
 // Expect a specific token type, report error if not found
 void Parser::expect(TokenType type, const std::string& errorMsg) {
     if (check(type)) {
@@ -62,6 +69,7 @@ void Parser::synchronize() {
             case TokenType::KEYWORD_DEKHAO:
             case TokenType::KEYWORD_JODI:
             case TokenType::KEYWORD_NAHOLE:
+            case TokenType::KEYWORD_JOTOKHON:
                 return;
             default:
                 advance(); // skip this token
@@ -112,6 +120,16 @@ std::unique_ptr<StmtNode> Parser::parseStatement() {
     // If-else: starts with যদি
     if (check(TokenType::KEYWORD_JODI)) {
         return parseIfElse();
+    }
+
+    // While loop: starts with যতক্ষণ
+    if (check(TokenType::KEYWORD_JOTOKHON)) {
+        return parseWhileLoop();
+    }
+
+    // Assignment: identifier followed by =
+    if (check(TokenType::IDENTIFIER) && peek().type == TokenType::ASSIGN) {
+        return parseAssignment();
     }
 
     // Unknown statement — report error and recover
@@ -180,6 +198,26 @@ std::unique_ptr<PrintNode> Parser::parsePrintStmt() {
     return std::make_unique<PrintNode>(std::move(expr), line);
 }
 
+// parseAssignment: গ = গ - ১;
+std::unique_ptr<AssignmentNode> Parser::parseAssignment() {
+    int line = current().line;
+    Token nameToken = advance(); // consume identifier
+
+    // Check variable is declared
+    if (!symbolTable.isDeclared(nameToken.value)) {
+        reportError("Line " + std::to_string(line) +
+                    ": Undeclared variable '" + nameToken.value + "'");
+    }
+
+    advance(); // consume =
+
+    auto value = parseExpression();
+
+    expect(TokenType::SEMICOLON, "Expected ';' after assignment");
+
+    return std::make_unique<AssignmentNode>(nameToken.value, std::move(value), line);
+}
+
 // parseIfElse: যদি (condition) { ... } নাহলে { ... }
 std::unique_ptr<IfElseNode> Parser::parseIfElse() {
     int line = current().line;
@@ -224,6 +262,35 @@ std::unique_ptr<IfElseNode> Parser::parseIfElse() {
 
     return std::make_unique<IfElseNode>(
         std::move(condition), std::move(ifBody), std::move(elseBody), line
+    );
+}
+
+// parseWhileLoop: যতক্ষণ (condition) { ... }
+std::unique_ptr<WhileLoopNode> Parser::parseWhileLoop() {
+    int line = current().line;
+    advance(); // consume যতক্ষণ
+
+    expect(TokenType::LPAREN, "Expected '(' after 'যতক্ষণ'");
+
+    auto condition = parseExpression();
+
+    expect(TokenType::RPAREN, "Expected ')' after condition");
+
+    expect(TokenType::LBRACE, "Expected '{' after condition");
+
+    // Parse loop body statements
+    std::vector<std::unique_ptr<StmtNode>> body;
+    while (!check(TokenType::RBRACE) && !isAtEnd()) {
+        auto stmt = parseStatement();
+        if (stmt) {
+            body.push_back(std::move(stmt));
+        }
+    }
+
+    expect(TokenType::RBRACE, "Expected '}' after loop body");
+
+    return std::make_unique<WhileLoopNode>(
+        std::move(condition), std::move(body), line
     );
 }
 
@@ -317,4 +384,4 @@ std::unique_ptr<ExprNode> Parser::parseFactor() {
                 ": Unexpected token '" + tok.value + "'");
     advance();
     return nullptr;
-} 
+}
