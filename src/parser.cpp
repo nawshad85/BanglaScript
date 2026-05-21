@@ -36,12 +36,20 @@ Token Parser::peek() {
     return Token(TokenType::END_OF_FILE, "", 0);
 }
 
+Token Parser::previous() {
+    if (pos > 0) {
+        return tokens[pos - 1];
+    }
+    return tokens[0];
+}
+
 // Expect a specific token type, report error if not found
 void Parser::expect(TokenType type, const std::string& errorMsg) {
     if (check(type)) {
         advance();
     } else {
-        reportError("Line " + std::to_string(current().line) + ": " + errorMsg);
+        int errorLine = previous().line;
+        reportError("Line " + std::to_string(errorLine) + ": " + errorMsg);
     }
 }
 

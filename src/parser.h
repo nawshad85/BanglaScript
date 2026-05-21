@@ -45,6 +45,7 @@ private:
     Token current();
     Token advance();
     Token peek();
+    Token previous();
     bool check(TokenType type);
     bool isAtEnd();
     void expect(TokenType type, const std::string& errorMsg);
